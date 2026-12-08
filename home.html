@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: #f5f6f8;
+            color: #2b2f36;
+        }
+
+        /* 顶部工具栏 */
+        .toolbar {
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            flex-shrink: 0;
+        }
+        .toolbar .logo {
+            font-size: 16px;
+            font-weight: 700;
+            color: #4f6ef7;
+            margin-right: 24px;
+            user-select: none;
+        }
+        .ws-label {
+            margin-left: auto;
+            font-size: 12px;
+            color: #9aa0ac;
+            max-width: 460px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .ws-label.has-workspace { color: #4b5563; }
+        .btn {
+            padding: 7px 18px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn:hover { border-color: #4f6ef7; color: #4f6ef7; }
+        .btn-primary {
+            background: #4f6ef7;
+            color: #fff;
+            border-color: #4f6ef7;
+        }
+        .btn-primary:hover { background: #3a5ae0; color: #fff; }
+
+        /* 主体布局 */
+        .layout {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 200px;
+            flex-shrink: 0;
+            background: #fff;
+            border-right: 1px solid #e0e0e0;
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            user-select: none;
+            overflow-y: auto;
+        }
+        .sidebar .menu-title {
+            font-size: 12px;
+            color: #9aa0ac;
+            padding: 6px 10px;
+            letter-spacing: .5px;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: background .15s, color .15s;
+        }
+        .menu-item .icon {
+            font-size: 16px;
+            line-height: 1;
+            width: 18px;
+            text-align: center;
+        }
+        .menu-item:hover {
+            background: #f0f2ff;
+            color: #4f6ef7;
+        }
+        .menu-item.active {
+            background: #4f6ef7;
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(79,110,247,.35);
+        }
+        .submenu { margin-left: 18px; border-left: 1px solid #eceef2; padding-left: 6px; }
+        .submenu .menu-item { font-size: 13px; padding: 8px 10px; }
+
+        /* 内容区 */
+        .content {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            gap: 16px;
+            padding: 16px 20px;
+        }
+
+        /* 左侧：名称列表 */
+        .list-pane {
+            width: 250px;
+            flex-shrink: 0;
+            background: #fff;
+            border: 1px solid #e6e8ec;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .pane-head {
+            padding: 12px 16px;
+            border-bottom: 1px solid #eceef2;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .pane-head h2 { margin: 0; font-size: 15px; }
+        .pane-head .count { font-size: 12px; color: #9aa0ac; }
+        .table-wrap { flex: 1; overflow: auto; }
+        .name-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .name-table th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #fafbfd;
+            text-align: left;
+            padding: 8px 12px;
+            color: #6b7280;
+            font-weight: 500;
+            border-bottom: 1px solid #eceef2;
+        }
+        .name-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f2f3f5;
+        }
+        .name-table tbody tr { cursor: pointer; }
+        .name-table tbody tr:hover { background: #f7f8ff; }
+        .name-table tbody tr.active { background: #eef1ff; color: #3a5ae0; }
+        .col-idx { width: 44px; color: #b0b6c0; }
+        tr.active .col-idx { color: #3a5ae0; }
+        .tag-replaced {
+            font-size: 11px;
+            color: #16a34a;
+            background: #e8f8ee;
+            border-radius: 4px;
+            padding: 1px 6px;
+            margin-left: 6px;
+        }
+        .tag-replaced.tag-unsaved {
+            color: #d97706;
+            background: #fff4e5;
+        }
+        .list-status {
+            padding: 20px 16px;
+            font-size: 13px;
+            color: #9aa0ac;
+            text-align: center;
+        }
+        .list-status.error { color: #d9534f; }
+
+        /* 右侧：详情 */
+        .detail-pane { flex: 1; min-width: 0; display: flex; }
+        .detail-card {
+            width: 100%;
+            background: #fff;
+            border: 1px solid #e6e8ec;
+            border-radius: 10px;
+            padding: 20px;
+            overflow: auto;
+        }
+        .detail-head {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .detail-head h3 { margin: 0; font-size: 18px; }
+        .badge-size {
+            font-size: 12px;
+            color: #4f6ef7;
+            background: #eef1ff;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .detail-file { font-size: 12px; color: #9aa0ac; margin-bottom: 18px; }
+        .preview-row { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+        .preview {
+            flex: 1;
+            min-width: 260px;
+            margin: 0;
+            background: #fafbfc;
+            border: 1px dashed #dfe3ea;
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .preview figcaption {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+        .img-box {
+            position: relative;
+            height: 260px;
+            background: #f2f4f7;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .img-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .img-box .tip { font-size: 12px; color: #9aa0ac; text-align: center; padding: 0 12px; }
+        .size-tag {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 11px;
+            color: #fff;
+            background: rgba(43,47,54,.72);
+            border-radius: 4px;
+            padding: 2px 8px;
+            pointer-events: none;
+        }
+        .action-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .action-row .btn {
+            flex: 1;
+            justify-content: center;
+        }
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+        .btn:disabled:hover {
+            border-color: #d9d9d9;
+            color: inherit;
+        }
+        .img-box.img-missing img { display: none; }
+        .img-box.img-missing::after {
+            content: "图片不存在";
+            font-size: 12px;
+            color: #d9534f;
+        }
+        .preview .meta {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #9aa0ac;
+            min-height: 18px;
+            word-break: break-all;
+        }
+        .pick-btn { margin-top: 10px; width: 100%; justify-content: center; }
+
+        .detail-empty {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9aa0ac;
+            font-size: 13px;
+            border: 1px dashed #dfe3ea;
+            border-radius: 10px;
+            background: #fff;
+        }
+        .empty-inner { text-align: center; }
+        .empty-inner p { margin: 0 0 14px; }
+
+        /* 弹窗 */
+        dialog.dlg {
+            border: none;
+            border-radius: 12px;
+            padding: 24px;
+            width: 380px;
+            max-width: calc(100vw - 40px);
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+        }
+        dialog.dlg::backdrop { background: rgba(17,24,39,.45); }
+        dialog.dlg h3 { margin: 0 0 16px; font-size: 17px; }
+        .dlg-text { font-size: 13px; color: #6b7280; line-height: 1.7; margin: 0 0 18px; }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #4b5563;
+        }
+        .field input {
+            padding: 8px 10px;
+            border: 1px solid #d9dde3;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .field input:focus {
+            border-color: #4f6ef7;
+            box-shadow: 0 0 0 3px rgba(79,110,247,.15);
+        }
+        .radio-row { display: flex; gap: 16px; align-items: center; }
+        .radio-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .field input[type="radio"] {
+            width: auto;
+            padding: 0;
+            border: none;
+            box-shadow: none;
+            accent-color: #4f6ef7;
+        }
+        .input-row { display: flex; gap: 8px; }
+        .input-row input { flex: 1; }
+        .format-icon { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; }
+        .field .hint { font-size: 12px; color: #8b919b; line-height: 1.6; }
+        .dlg-error {
+            min-height: 18px;
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #d9534f;
+        }
+        .dlg-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .welcome-actions { display: flex; flex-direction: column; gap: 8px; }
+        .welcome-actions .btn { justify-content: center; padding: 10px; }
+
+        /* 轻提示 */
+        .toast {
+            position: fixed;
+            left: 50%;
+            top: 72px;
+            transform: translateX(-50%) translateY(-10px);
+            background: #2b2f36;
+            color: #fff;
+            font-size: 13px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s, transform .2s;
+            z-index: 100;
+            max-width: 70vw;
+            word-break: break-all;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.error { background: #d9534f; }
+
+        /* 深色模式 */
+        body.dark { background: #16181c; color: #e6e8eb; }
+        body.dark .toolbar { background: #1e2126; border-bottom-color: #2c3138; box-shadow: none; }
+        body.dark .toolbar .logo { color: #7d93ff; }
+        body.dark .sidebar { background: #1e2126; border-right-color: #2c3138; }
+        body.dark .submenu { border-left-color: #2c3138; }
+        body.dark .menu-item { color: #d7dae0; }
+        body.dark .menu-item:hover { background: #2a2f37; color: #9db0ff; }
+        body.dark .list-pane, body.dark .detail-card {
+            background: #1e2126;
+            border-color: #2c3138;
+        }
+        body.dark .detail-empty { background: #1e2126; border-color: #2c3138; color: #8b919b; }
+        body.dark .pane-head { border-bottom-color: #2c3138; }
+        body.dark .pane-head .count { color: #8b919b; }
+        body.dark .name-table th {
+            background: #24272d;
+            color: #9aa0ac;
+            border-bottom-color: #2c3138;
+        }
+        body.dark .name-table td { color: #dfe2e7; border-bottom-color: #262a30; }
+        body.dark .name-table tbody tr:hover { background: #262b33; }
+        body.dark .name-table tbody tr.active { background: #2b3450; color: #aab7ff; }
+        body.dark .col-idx { color: #6f7681; }
+        body.dark tr.active .col-idx { color: #aab7ff; }
+        body.dark .detail-head h3 { color: #f0f2f5; }
+        body.dark .badge-size { background: #2b3450; color: #aab7ff; }
+        body.dark .detail-file, body.dark .preview .meta { color: #8b919b; }
+        body.dark .preview { background: #22252b; border-color: #363b44; }
+        body.dark .preview figcaption { color: #9aa0ac; }
+        body.dark .img-box { background: #2a2e35; }
+        body.dark .btn { background: #262a31; border-color: #3b414b; color: #e6e8eb; }
+        body.dark .btn:hover { border-color: #6b83ff; color: #aab7ff; }
+        body.dark .btn-primary { background: #4f6ef7; border-color: #4f6ef7; color: #fff; }
+        body.dark .btn-primary:hover { background: #3a5ae0; }
+        body.dark .tag-replaced { background: #1e3a2b; color: #6ee7a0; }
+        body.dark .tag-replaced.tag-unsaved { background: #3a2e16; color: #f2b45f; }
+        body.dark dialog.dlg { background: #1e2126; color: #e6e8eb; }
+        body.dark dialog.dlg::backdrop { background: rgba(0,0,0,.6); }
+        body.dark .dlg-text { color: #9aa0ac; }
+        body.dark .field { color: #b9bec7; }
+        body.dark .field input { background: #262a31; border-color: #3b414b; color: #e6e8eb; }
+        body.dark .field input:focus { border-color: #6b83ff; box-shadow: 0 0 0 3px rgba(107,131,255,.2); }
+        body.dark .ws-label { color: #8b919b; }
+        body.dark .ws-label.has-workspace { color: #d7dae0; }
+        body.dark .list-status { color: #8b919b; }
+        body.dark .list-status.error { color: #f2777a; }
+        body.dark .img-box.img-missing::after { color: #f2777a; }
+        body.dark .toast { background: #3a414b; }
+        body.dark .toast.error { background: #b0413e; }
+    </style>
+</head>
+<body>
+<!-- 工具栏 -->
+<div class="toolbar">
+  <span class="logo">🎴 素材替换器</span>
+  <button class="btn" id="newBtn">➕ 新建</button>
+  <button class="btn" id="openBtn">📂 打开项目</button>
+  <button class="btn" onclick="onSave()">💾 全部保存</button>
+  <button class="btn" onclick="onSaveAs()">📋 另存为</button>
+  <button class="btn" onclick="onExport()">📤 导出</button>
+  <button class="btn" onclick="onEditPack()">⚙️ pack.ini</button>
+  <button class="btn" onclick="onSettings()">🛠️ 设置</button>
+  <span class="ws-label" id="wsLabel">未选择项目</span>
+</div>
+
+<div class="layout">
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <div class="menu-title">资源分类</div>
+    <div class="menu-item" data-key="event">
+      <span class="icon">📜</span><span>事件</span>
+    </div>
+    <div class="menu-item" data-key="hand">
+      <span class="icon">🃏</span><span>手牌</span>
+    </div>
+    <div class="menu-item" data-key="town">
+      <span class="icon">🏘️</span><span>小镇</span>
+    </div>
+    <div class="menu-item" data-key="land">
+      <span class="icon">🗺️</span><span>地块</span>
+    </div>
+    <div class="submenu">
+      <div class="menu-item" data-key="handbook">
+        <span class="icon">🔰</span><span>图标</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 内容区 -->
+  <main class="content">
+    <!-- 左半：名称纵向表格 -->
+    <section class="list-pane">
+      <div class="pane-head">
+        <h2 id="listTitle">事件</h2>
+        <span class="count" id="listCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="name-table">
+          <thead>
+            <tr><th class="col-idx">#</th><th>名称</th></tr>
+          </thead>
+          <tbody id="nameBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 右半：详情 -->
+    <section class="detail-pane">
+      <div class="detail-empty" id="detailEmpty">
+        <div class="empty-inner">
+          <p id="emptyText">请先选择项目文件夹，之后才能显示图片和替换图片</p>
+          <button class="btn btn-primary" id="emptyPickBtn">📂 选择项目文件夹</button>
+        </div>
+      </div>
+      <div class="detail-card" id="detailCard" hidden>
+        <div class="detail-head">
+          <h3 id="detailName"></h3>
+          <span class="badge-size" id="detailSize"></span>
+        </div>
+        <div class="detail-file">文件名：<span id="detailFile"></span></div>
+        <div class="preview-row">
+          <figure class="preview">
+            <figcaption>原本图片</figcaption>
+            <div class="img-box" id="originalBox">
+              <img id="originalImg" alt="">
+            </div>
+            <div class="meta" id="originalMeta"></div>
+          </figure>
+          <figure class="preview">
+            <figcaption>替换图片</figcaption>
+            <div class="img-box" id="replacementBox">
+              <img id="replacementImg" alt="" hidden>
+              <span class="tip" id="replacementTip">尚未替换，点击下方按钮选择图片</span>
+              <span class="size-tag" id="replacementSizeTag" hidden></span>
+            </div>
+            <div class="meta" id="replacementMeta"></div>
+            <button class="btn pick-btn" id="pickBtn">🖼️ 选择替换图片</button>
+            <div class="action-row">
+              <button class="btn" id="saveBtn" disabled>💾 保存</button>
+              <button class="btn" id="resetBtn" disabled>↩️ 重置</button>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 欢迎弹窗：未选择项目时出现 -->
+<dialog id="welcomeDialog" class="dlg">
+  <h3>欢迎使用素材替换器</h3>
+  <p class="dlg-text">请先选择项目文件夹，选择之后才会显示图片并允许替换图片。</p>
+  <div class="welcome-actions">
+    <button class="btn btn-primary" id="welcomeOpen">📂 选择项目文件夹</button>
+    <button class="btn" id="welcomeNew">➕ 新建项目</button>
+  </div>
+</dialog>
+
+<!-- 新建项目弹窗 -->
+<dialog id="newProjectDialog" class="dlg">
+  <form id="newProjectForm">
+    <h3>新建项目</h3>
+    <label class="field">
+      <span>项目名</span>
+      <input id="fProjectName" placeholder="用于项目文件夹名称" required>
+    </label>
+    <label class="field">
+      <span>id</span>
+      <input id="fProjectId" placeholder="写入 pack.ini 的 id" required>
+    </label>
+    <label class="field">
+      <span>name</span>
+      <input id="fPackName" placeholder="写入 pack.ini 的 name" required>
+    </label>
+    <p class="dlg-error" id="newProjectError"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="newProjectCancel">取消</button>
+      <button type="submit" class="btn btn-primary">创建</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 另存为冲突弹窗 -->
+<dialog id="conflictDialog" class="dlg">
+  <h3>目标已存在同名项目</h3>
+  <p class="dlg-text" id="conflictText"></p>
+  <div class="dlg-actions">
+    <button class="btn" id="conflictCancel">取消</button>
+    <button class="btn" id="conflictKeep">保留</button>
+    <button class="btn btn-primary" id="conflictOverwrite">覆盖</button>
+  </div>
+</dialog>
+
+<!-- 导出弹窗 -->
+<dialog id="exportDialog" class="dlg">
+  <h3>导出</h3>
+  <div class="field">
+    <label>格式</label>
+    <div class="radio-row">
+      <label><input type="radio" name="exportFormat" value="ape" checked> <img class="format-icon" src="APE_logo.webp" alt="APE"> APE</label>
+    </div>
+  </div>
+  <div class="field">
+    <label for="exportName">导出文件名</label>
+    <input id="exportName" type="text" value="package" placeholder="package">
+    <span class="hint">扩展名 .zip 自动添加，无需填写。</span>
+  </div>
+  <div class="field">
+    <label for="exportOutput">输出文件夹</label>
+    <div class="input-row">
+      <input id="exportOutput" type="text" placeholder="请输入输出文件夹路径">
+      <button class="btn" id="exportBrowse">选择…</button>
+    </div>
+  </div>
+  <div class="dlg-actions">
+    <button class="btn" id="exportCancel">取消</button>
+    <button class="btn btn-primary" id="exportStart">导出</button>
+  </div>
+</dialog>
+
+<!-- pack.ini 配置弹窗 -->
+<dialog id="packDialog" class="dlg">
+  <h3>修改 pack.ini</h3>
+  <div id="packFields"></div>
+  <div class="dlg-actions">
+    <button class="btn" id="packCancel">取消</button>
+    <button class="btn btn-primary" id="packSave">保存</button>
+  </div>
+</dialog>
+
+<!-- 设置弹窗 -->
+<dialog id="settingsDialog" class="dlg">
+  <h3>设置</h3>
+  <div class="field">
+    <label>颜色主题</label>
+    <div class="radio-row">
+      <label><input type="radio" name="settingsTheme" value="light" checked> 浅色</label>
+      <label><input type="radio" name="settingsTheme" value="dark"> 深色</label>
+      <label><input type="radio" name="settingsTheme" value="system"> 跟随系统</label>
+    </div>
+  </div>
+  <div class="field">
+    <label for="settingsTmp">临时目录</label>
+    <div class="input-row">
+      <input id="settingsTmp" type="text" placeholder="中间文件保存目录">
+      <button class="btn" id="settingsTmpBrowse">选择…</button>
+    </div>
+    <span class="hint">用于保存导出、处理过程中的中间文件，默认为操作系统临时目录。</span>
+  </div>
+  <div class="dlg-actions">
+    <button class="btn" id="settingsCancel">取消</button>
+    <button class="btn btn-primary" id="settingsSave">保存</button>
+  </div>
+</dialog>
+
+<input type="file" id="fileInput" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+  const CATEGORIES = {
+    event:    { label: '事件', csv: 'package/cards/event/index.csv',      dir: 'package/cards/event/' },
+    hand:     { label: '手牌', csv: 'package/cards/hand/index.csv',       dir: 'package/cards/hand/' },
+    town:     { label: '小镇', csv: 'package/cards/town/index.csv',       dir: 'package/cards/town/' },
+    land:     { label: '地块', csv: 'package/lands/index.csv',            dir: 'package/lands/' },
+    handbook: { label: '图标', csv: 'package/lands/handbook/index.csv',   dir: 'package/lands/handbook/' }
+  };
+
+  const state = {
+    workspace: null,    // { path, project }
+    activeKey: null,
+    cache: {},          // key -> items
+    backups: {},        // key -> Set(已有 .dkt 备份的文件名)
+    selectedIndex: -1,
+    replacements: {}    // `${key}/${file}` -> { url, fileName, width, height, sourcePath, relPath, saved }
+  };
+
+  const $ = id => document.getElementById(id);
+
+  let api = null;
+  let detailToken = 0;
+  let toastTimer = null;
+  let pendingConflict = null;   // async (mode) => void，冲突弹窗的处理回调
+
+  /* ---------- 提示 ---------- */
+
+  function toast(message, isError) {
+    const el = $('toast');
+    el.textContent = message;
+    el.classList.toggle('error', !!isError);
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function openDialog(el) {
+    if (!el.open) el.showModal();
+  }
+
+  function closeDialog(el) {
+    if (el.open) el.close();
+  }
+
+  /* ---------- 颜色主题 ---------- */
+
+  const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  let currentTheme = 'light';   // light / dark / system
+
+  function applyTheme(theme) {
+    currentTheme = ['light', 'dark', 'system'].includes(theme) ? theme : 'light';
+    const dark = currentTheme === 'system' ? systemDarkQuery.matches : currentTheme === 'dark';
+    document.body.classList.toggle('dark', dark);
+  }
+
+  systemDarkQuery.addEventListener('change', () => {
+    if (currentTheme === 'system') applyTheme('system');
+  });
+
+  async function initTheme() {
+    if (api) {
+      try {
+        const res = await api.get_settings();
+        applyTheme((res && res.theme) || 'light');
+      } catch (err) {
+        applyTheme('light');
+      }
+      return;
+    }
+    applyTheme(localStorage.getItem('theme') || 'light');
+  }
+
+  function getSettingsTheme() {
+    const checked = document.querySelector('input[name="settingsTheme"]:checked');
+    return checked ? checked.value : 'light';
+  }
+
+  function setSettingsTheme(theme) {
+    const target = theme === 'dark' || theme === 'system' ? theme : 'light';
+    document.querySelectorAll('input[name="settingsTheme"]').forEach(input => {
+      input.checked = input.value === target;
+    });
+  }
+
+  /* ---------- pywebview 接口 ---------- */
+
+  function getPywebviewApi() {
+    return new Promise(resolve => {
+      if (window.pywebview && window.pywebview.api) return resolve(window.pywebview.api);
+      let done = false;
+      const finish = value => { if (!done) { done = true; resolve(value || null); } };
+      window.addEventListener('pywebviewready', () => finish(window.pywebview && window.pywebview.api), { once: true });
+      setTimeout(() => finish(window.pywebview && window.pywebview.api), 1000);
+    });
+  }
+
+  async function readText(path) {
+    if (api) return api.read_text(path);
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.text();
+  }
+
+  async function imageSource(path) {
+    if (api) return api.read_image(path);
+    return encodeURI(path);
+  }
+
+  /* ---------- CSV ---------- */
+
+  function parseCSV(text) {
+    text = text.replace(/^\uFEFF/, '');
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(field); field = '';
+      } else if (ch === '\n') {
+        row.push(field); rows.push(row); row = []; field = '';
+      } else if (ch !== '\r') {
+        field += ch;
+      }
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(r => r.some(c => c.trim() !== ''));
+  }
+
+  function csvToItems(text, dir) {
+    const rows = parseCSV(text);
+    if (rows.length < 2) return [];
+    const header = rows[0].map(h => h.trim());
+    const col = name => header.indexOf(name);
+    const iFile = col('文件'), iName = col('名称'), iW = col('宽'), iH = col('高');
+    return rows.slice(1).map(r => ({
+      dir,
+      file: (r[iFile] || '').trim(),
+      name: (r[iName] || '').trim(),
+      width: (r[iW] || '').trim(),
+      height: (r[iH] || '').trim()
+    }));
+  }
+
+  /* ---------- 工作区 ---------- */
+
+  function setWorkspace(info) {
+    state.workspace = info;
+    state.cache = {};
+    state.backups = {};
+    state.replacements = {};
+    state.activeKey = null;
+    state.selectedIndex = -1;
+
+    closeDialog($('welcomeDialog'));
+    closeDialog($('newProjectDialog'));
+
+    const projectName = info.project && info.project.projectName ? info.project.projectName : '未命名项目';
+    const label = $('wsLabel');
+    label.textContent = `📁 ${projectName}`;
+    label.title = info.path || '';
+    label.classList.add('has-workspace');
+
+    $('listCount').textContent = '';
+    updateEmptyState();
+    showDetail(null);
+    selectCategory('event');
+  }
+
+  function updateEmptyState() {
+    const hasWorkspace = !!state.workspace;
+    $('emptyText').textContent = hasWorkspace
+      ? '请选择左侧列表中的项目'
+      : '请先选择项目文件夹，之后才能显示图片和替换图片';
+    $('emptyPickBtn').hidden = hasWorkspace;
+  }
+
+  async function openProject() {
+    if (!api) {
+      toast('请通过 main.py 启动应用后再选择项目文件夹', true);
+      return;
+    }
+    let folder = null;
+    try {
+      folder = await api.pick_folder();
+    } catch (err) {
+      toast(`选择文件夹失败：${err}`, true);
+      return;
+    }
+    if (!folder) return;
+
+    let res;
+    try {
+      res = await api.open_project(folder);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      toast((res && res.error) || '打开项目失败', true);
+      if (!state.workspace) openDialog($('welcomeDialog'));
+      return;
+    }
+    setWorkspace(res);
+    toast(`已打开项目：${(res.project && res.project.projectName) || res.path}`);
+  }
+
+  async function handleCreateProject(event) {
+    event.preventDefault();
+
+    const projectName = $('fProjectName').value.trim();
+    const projectId = $('fProjectId').value.trim();
+    const packName = $('fPackName').value.trim();
+    const errEl = $('newProjectError');
+    errEl.textContent = '';
+
+    if (!projectName || !projectId || !packName) {
+      errEl.textContent = '项目名、id、name 均不能为空';
+      return;
+    }
+    if (/[<>:"/\\|?*\x00-\x1f]/.test(projectName) || projectName === '.' || projectName === '..') {
+      errEl.textContent = '项目名不能包含 \\ / : * ? " < > | 等字符';
+      return;
+    }
+    if (!api) {
+      errEl.textContent = '浏览器预览模式不能创建项目，请通过 main.py 启动';
+      return;
+    }
+
+    closeDialog($('newProjectDialog'));
+    setListStatus('请选择项目的保存位置…');
+
+    let parent = null;
+    try {
+      parent = await api.pick_folder();
+    } catch (err) {
+      parent = null;
+    }
+    if (!parent) {
+      openDialog($('newProjectDialog'));
+      errEl.textContent = '已取消选择保存位置';
+      return;
+    }
+
+    setListStatus('正在解压 package.zip 并创建项目…');
+    let res;
+    try {
+      res = await api.create_project(parent, projectName, projectId, packName);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      openDialog($('newProjectDialog'));
+      errEl.textContent = (res && res.error) || '创建项目失败';
+      return;
+    }
+    setWorkspace(res);
+    toast(`项目已创建：${res.path}`);
+  }
+
+  /* ---------- 列表与详情 ---------- */
+
+  function setListStatus(msg, isError) {
+    const tbody = $('nameBody');
+    tbody.innerHTML = '';
+    if (!msg) return;
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 2;
+    td.className = 'list-status' + (isError ? ' error' : '');
+    td.textContent = msg;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+
+  function renderList(items) {
+    const tbody = $('nameBody');
+    tbody.innerHTML = '';
+    items.forEach((item, i) => {
+      const tr = document.createElement('tr');
+      tr.dataset.index = i;
+
+      const idxTd = document.createElement('td');
+      idxTd.className = 'col-idx';
+      idxTd.textContent = i + 1;
+
+      const nameTd = document.createElement('td');
+      nameTd.textContent = item.name;
+      const repl = state.replacements[`${state.activeKey}/${item.file}`];
+      const backups = state.backups[state.activeKey];
+      if (repl && !repl.saved) {
+        const tag = document.createElement('span');
+        tag.className = 'tag-replaced tag-unsaved';
+        tag.textContent = '未保存';
+        nameTd.appendChild(tag);
+      } else if ((repl && repl.saved) || (backups && backups.has(item.file))) {
+        const tag = document.createElement('span');
+        tag.className = 'tag-replaced';
+        tag.textContent = '已替换';
+        nameTd.appendChild(tag);
+      }
+
+      tr.appendChild(idxTd);
+      tr.appendChild(nameTd);
+      tr.addEventListener('click', () => selectItem(i));
+      tbody.appendChild(tr);
+    });
+  }
+
+  function selectItem(i) {
+    const items = state.cache[state.activeKey] || [];
+    const item = items[i];
+    if (!item) return;
+    state.selectedIndex = i;
+    document.querySelectorAll('#nameBody tr').forEach(tr => {
+      tr.classList.toggle('active', Number(tr.dataset.index) === i);
+    });
+    showDetail(item);
+    renderReplacement(state.replacements[`${state.activeKey}/${item.file}`]);
+  }
+
+  async function showDetail(item) {
+    const card = $('detailCard');
+    const empty = $('detailEmpty');
+
+    if (!item) {
+      detailToken++;
+      card.hidden = true;
+      empty.hidden = false;
+      return;
+    }
+
+    empty.hidden = true;
+    card.hidden = false;
+
+    $('detailName').textContent = item.name;
+    $('detailSize').textContent = `宽 ${item.width} × 高 ${item.height}`;
+    $('detailFile').textContent = item.file;
+
+    const box = $('originalBox');
+    const img = $('originalImg');
+    box.classList.remove('img-missing');
+    img.removeAttribute('src');
+    $('originalMeta').textContent = '';
+
+    const token = ++detailToken;
+    try {
+      const src = await imageSource(item.dir + item.file);
+      if (token !== detailToken) return;
+      img.src = src;
+    } catch (err) {
+      if (token !== detailToken) return;
+      box.classList.add('img-missing');
+    }
+  }
+
+  function renderReplacement(repl) {
+    const box = $('replacementBox');
+    const img = $('replacementImg');
+    const tip = $('replacementTip');
+    const sizeTag = $('replacementSizeTag');
+    if (!repl) {
+      box.classList.remove('img-missing');
+      img.hidden = true;
+      img.removeAttribute('src');
+      tip.hidden = false;
+      tip.textContent = '尚未替换，点击下方按钮选择图片';
+      sizeTag.hidden = true;
+      sizeTag.textContent = '';
+      $('replacementMeta').textContent = '';
+      $('saveBtn').disabled = true;
+      $('resetBtn').disabled = !api;
+      return;
+    }
+    img.hidden = false;
+    tip.hidden = true;
+    box.classList.remove('img-missing');
+    img.src = repl.url;
+    sizeTag.hidden = false;
+    sizeTag.textContent = `宽 ${repl.width} × 高 ${repl.height}`;
+    $('replacementMeta').textContent = repl.fileName;
+    $('saveBtn').disabled = !api || !!repl.saved;
+    $('resetBtn').disabled = !api;
+  }
+
+  function currentReplacement() {
+    const item = (state.cache[state.activeKey] || [])[state.selectedIndex];
+    if (!item) return null;
+    return state.replacements[`${state.activeKey}/${item.file}`] || null;
+  }
+
+  async function selectCategory(key) {
+    if (!state.workspace) {
+      openDialog($('welcomeDialog'));
+      return;
+    }
+    if (state.activeKey === key) return;
+    state.activeKey = key;
+    state.selectedIndex = -1;
+
+    document.querySelectorAll('.menu-item').forEach(el => {
+      el.classList.toggle('active', el.dataset.key === key);
+    });
+
+    const cat = CATEGORIES[key];
+    $('listTitle').textContent = cat.label;
+    $('listCount').textContent = '';
+    showDetail(null);
+    setListStatus('加载中…');
+
+    try {
+      const items = state.cache[key] || (state.cache[key] = await loadCategory(key));
+      if (!state.backups[key]) state.backups[key] = await loadBackupSet(key);
+      $('listCount').textContent = `${items.length} 项`;
+      renderList(items);
+      if (items.length) selectItem(0);
+    } catch (err) {
+      setListStatus(`读取失败：${err.message || err}`, true);
+    }
+  }
+
+  async function loadCategory(key) {
+    const cat = CATEGORIES[key];
+    return csvToItems(await readText(cat.csv), cat.dir);
+  }
+
+  async function loadBackupSet(key) {
+    if (!api) return new Set();
+    try {
+      const res = await api.list_backups(CATEGORIES[key].dir);
+      return new Set((res && res.files) || []);
+    } catch (err) {
+      return new Set();
+    }
+  }
+
+  /* ---------- 替换图片 ---------- */
+
+  async function pickReplacement() {
+    if (api) {
+      let res;
+      try {
+        res = await api.pick_image();
+      } catch (err) {
+        toast(`选择图片失败：${err}`, true);
+        return;
+      }
+      if (!res || !res.ok) {
+        if (res && res.error) toast(res.error, true);
+        return;
+      }
+      applyPickedReplacement(res.path, res.name, res.url);
+      return;
+    }
+    $('fileInput').click();   // 浏览器预览模式
+  }
+
+  function applyPickedReplacement(sourcePath, fileName, dataUrl) {
+    const item = (state.cache[state.activeKey] || [])[state.selectedIndex];
+    if (!item) return;
+
+    const key = `${state.activeKey}/${item.file}`;
+    const probe = new Image();
+    probe.onload = () => {
+      state.replacements[key] = {
+        url: dataUrl,
+        fileName,
+        width: probe.naturalWidth,
+        height: probe.naturalHeight,
+        sourcePath: sourcePath || null,
+        relPath: item.dir + item.file,
+        saved: false
+      };
+      // 登记未保存的替换，供关闭时自动保存
+      if (api && sourcePath) {
+        api.register_pending(item.dir + item.file, sourcePath).catch(() => {});
+      }
+      const items = state.cache[state.activeKey];
+      if (!items) return;
+      const current = state.selectedIndex;
+      const currentItem = items[current];
+      renderList(items);
+      if (currentItem && `${state.activeKey}/${currentItem.file}` === key) selectItem(current);
+    };
+    probe.onerror = () => toast('所选文件不是有效图片', true);
+    probe.src = dataUrl;
+  }
+
+  function handlePickReplacement(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => applyPickedReplacement(null, file.name, reader.result);
+    reader.readAsDataURL(file);
+  }
+
+  async function handleSaveReplacement() {
+    const item = (state.cache[state.activeKey] || [])[state.selectedIndex];
+    const repl = currentReplacement();
+    if (!item || !repl) return;
+    if (!api) {
+      toast('浏览器预览模式不支持保存，请通过 main.py 启动', true);
+      return;
+    }
+    if (!repl.sourcePath) {
+      toast('无法获取替换图片路径，请重新选择', true);
+      return;
+    }
+
+    let res;
+    try {
+      res = await api.save_replacement(item.dir + item.file, repl.sourcePath);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      toast((res && res.error) || '保存失败', true);
+      return;
+    }
+
+    repl.saved = true;
+    if (state.backups[state.activeKey]) state.backups[state.activeKey].add(item.file);
+    const current = state.selectedIndex;
+    renderList(state.cache[state.activeKey]);
+    selectItem(current);
+    toast(`已保存：${item.file}（原图备份为 ${item.file}.dkt）`);
+  }
+
+  async function saveAllReplacements() {
+    if (!api) {
+      toast('浏览器预览模式不支持保存，请通过 main.py 启动', true);
+      return;
+    }
+
+    const pendingEntries = Object.entries(state.replacements).filter(([, repl]) => !repl.saved);
+    if (!pendingEntries.length) {
+      toast('没有未保存的替换');
+      return;
+    }
+
+    let saved = 0;
+    let failed = 0;
+    for (const [key, repl] of pendingEntries) {
+      if (!repl.sourcePath) {
+        failed++;
+        continue;
+      }
+      let res;
+      try {
+        res = await api.save_replacement(repl.relPath, repl.sourcePath);
+      } catch (err) {
+        res = { ok: false, error: String(err) };
+      }
+      if (res && res.ok) {
+        repl.saved = true;
+        saved++;
+        const [catKey, file] = key.split('/');
+        if (state.backups[catKey]) state.backups[catKey].add(file);
+      } else {
+        failed++;
+      }
+    }
+
+    const items = state.cache[state.activeKey];
+    if (items) {
+      renderList(items);
+      if (state.selectedIndex >= 0) selectItem(state.selectedIndex);
+    }
+
+    let message = `已保存 ${saved} 张替换图片`;
+    if (failed) message += `，${failed} 张失败`;
+    toast(message, failed > 0 && saved === 0);
+  }
+
+  function onSave() {
+    saveAllReplacements();
+  }
+
+  async function onSaveAs() {
+    if (!api) {
+      toast('浏览器预览模式不支持另存为，请通过 main.py 启动', true);
+      return;
+    }
+    if (!state.workspace) {
+      toast('请先选择项目文件夹', true);
+      return;
+    }
+
+    let parent = null;
+    try {
+      parent = await api.pick_folder();
+    } catch (err) {
+      toast(`选择目标位置失败：${err}`, true);
+      return;
+    }
+    if (!parent) return;
+
+    let res;
+    try {
+      res = await api.save_as_project(parent, null);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (res && res.ok) {
+      finishSaveAs(res);
+      return;
+    }
+    if (res && res.conflict) {
+      pendingConflict = async (mode) => {
+        let r;
+        try {
+          r = await api.save_as_project(parent, mode);
+        } catch (err) {
+          r = { ok: false, error: String(err) };
+        }
+        if (!r || !r.ok) {
+          toast((r && r.error) || '另存为失败', true);
+          return;
+        }
+        finishSaveAs(r);
+      };
+      $('conflictText').textContent = res.same
+        ? `目标位置就是当前项目所在文件夹：${res.path}。选择「覆盖」将保持当前项目不变，选择「保留」会另存为 名称(0)。`
+        : `目标位置已存在同名文件夹：${res.path}。请选择「覆盖」直接替换，或「保留」将新文件夹命名为 名称(0)。`;
+      openDialog($('conflictDialog'));
+      return;
+    }
+    toast((res && res.error) || '另存为失败', true);
+  }
+
+  async function resolveConflict(mode) {
+    closeDialog($('conflictDialog'));
+    const pending = pendingConflict;
+    pendingConflict = null;
+    if (pending) await pending(mode);
+  }
+
+  function finishSaveAs(res) {
+    setWorkspace(res);
+    toast(`已另存为：${res.path}`);
+  }
+
+  async function onExport() {
+    if (!state.workspace) {
+      toast('请先选择项目文件夹', true);
+      return;
+    }
+    // 默认输出到程序所在文件夹
+    if (api && !$('exportOutput').value.trim()) {
+      try {
+        const res = await api.get_app_dir();
+        if (res && res.ok && res.path) $('exportOutput').value = res.path;
+      } catch (err) {
+        // 获取默认目录失败时保持为空
+      }
+    }
+    openDialog($('exportDialog'));
+  }
+
+  async function handleExport() {
+    if (!api) {
+      toast('浏览器预览模式不支持导出，请通过 main.py 启动', true);
+      return;
+    }
+    const output = $('exportOutput').value.trim();
+    if (!output) {
+      toast('请输入输出文件夹', true);
+      return;
+    }
+    const fileName = $('exportName').value.trim();
+    if (!fileName) {
+      toast('请输入导出文件名', true);
+      return;
+    }
+
+    let res;
+    try {
+      res = await api.export_ape(output, fileName, null);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (res && res.ok) {
+      finishExport(res);
+      return;
+    }
+    if (res && res.conflict) {
+      pendingConflict = async (mode) => {
+        let r;
+        try {
+          r = await api.export_ape(output, fileName, mode);
+        } catch (err) {
+          r = { ok: false, error: String(err) };
+        }
+        if (!r || !r.ok) {
+          toast((r && r.error) || '导出失败', true);
+          return;
+        }
+        finishExport(r);
+      };
+      $('conflictText').textContent = `导出位置已存在同名文件：${res.path}。请选择「覆盖」直接替换，或「保留」将新文件命名为 名称(0).zip。`;
+      openDialog($('conflictDialog'));
+      return;
+    }
+    toast((res && res.error) || '导出失败', true);
+  }
+
+  function finishExport(res) {
+    closeDialog($('exportDialog'));
+    toast(`已导出：${res.path}（${res.count} 个文件）`);
+  }
+
+  async function pickExportFolder() {
+    if (!api) {
+      toast('浏览器预览模式不支持选择文件夹，请通过 main.py 启动', true);
+      return;
+    }
+    let folder = null;
+    try {
+      folder = await api.pick_folder();
+    } catch (err) {
+      toast(`选择文件夹失败：${err}`, true);
+      return;
+    }
+    if (folder) $('exportOutput').value = folder;
+  }
+
+  async function onEditPack() {
+    if (!api) {
+      toast('浏览器预览模式不支持修改 pack.ini，请通过 main.py 启动', true);
+      return;
+    }
+    if (!state.workspace) {
+      toast('请先选择项目文件夹', true);
+      return;
+    }
+
+    let res;
+    try {
+      res = await api.read_pack_ini();
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      toast((res && res.error) || '读取 pack.ini 失败', true);
+      return;
+    }
+
+    const container = $('packFields');
+    container.textContent = '';
+    res.entries.forEach((entry, index) => {
+      const field = document.createElement('label');
+      field.className = 'field';
+      const caption = document.createElement('span');
+      caption.textContent = entry.key;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = entry.value;
+      input.dataset.key = entry.key;
+      input.id = `packField${index}`;
+      field.appendChild(caption);
+      field.appendChild(input);
+      container.appendChild(field);
+    });
+    openDialog($('packDialog'));
+  }
+
+  async function savePackIni() {
+    const values = {};
+    $('packFields').querySelectorAll('input[data-key]').forEach(input => {
+      values[input.dataset.key] = input.value.trim();
+    });
+
+    let res;
+    try {
+      res = await api.write_pack_ini(values);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      toast((res && res.error) || '保存 pack.ini 失败', true);
+      return;
+    }
+    closeDialog($('packDialog'));
+    toast('pack.ini 已保存');
+  }
+
+  async function onSettings() {
+    if (!api) {
+      toast('浏览器预览模式不支持设置，请通过 main.py 启动', true);
+      return;
+    }
+    let res = null;
+    try {
+      res = await api.get_settings();
+    } catch (err) {
+      res = null;
+    }
+    $('settingsTmp').value = (res && res.tmp) || '';
+    setSettingsTheme((res && res.theme) || 'light');
+    openDialog($('settingsDialog'));
+  }
+
+  async function saveSettings() {
+    const tmp = $('settingsTmp').value.trim();
+    if (!tmp) {
+      toast('临时目录不能为空', true);
+      return;
+    }
+    let res;
+    try {
+      res = await api.set_tmp(tmp);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      toast((res && res.error) || '保存设置失败', true);
+      return;
+    }
+
+    const theme = getSettingsTheme();
+    try {
+      await api.set_theme(theme);
+    } catch (err) {
+      // 主题保存失败不影响临时目录配置
+    }
+    applyTheme(theme);
+    closeDialog($('settingsDialog'));
+    toast('设置已保存');
+  }
+
+  async function pickSettingsTmp() {
+    if (!api) {
+      toast('浏览器预览模式不支持选择文件夹，请通过 main.py 启动', true);
+      return;
+    }
+    let folder = null;
+    try {
+      folder = await api.pick_folder();
+    } catch (err) {
+      toast(`选择文件夹失败：${err}`, true);
+      return;
+    }
+    if (folder) $('settingsTmp').value = folder;
+  }
+
+  async function handleResetImage() {
+    const item = (state.cache[state.activeKey] || [])[state.selectedIndex];
+    if (!item) return;
+    if (!api) {
+      toast('浏览器预览模式不支持重置，请通过 main.py 启动', true);
+      return;
+    }
+
+    const key = `${state.activeKey}/${item.file}`;
+    let res;
+    try {
+      res = await api.reset_image(item.dir + item.file);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+
+    const refresh = () => {
+      const current = state.selectedIndex;
+      renderList(state.cache[state.activeKey]);
+      selectItem(current);
+    };
+
+    if (!res || !res.ok) {
+      // 没有可恢复的 .dkt 时，至少取消当前未保存的替换选择
+      if (state.replacements[key]) {
+        delete state.replacements[key];
+        refresh();
+        toast('已取消替换选择');
+      } else {
+        toast((res && res.error) || '重置失败', true);
+      }
+      return;
+    }
+
+    delete state.replacements[key];
+    if (state.backups[state.activeKey]) state.backups[state.activeKey].delete(item.file);
+    refresh();
+    toast(`已恢复原图：${item.file}`);
+  }
+
+  /* ---------- 初始化 ---------- */
+
+  function bindEvents() {
+    document.querySelectorAll('.menu-item').forEach(el => {
+      el.addEventListener('click', () => selectCategory(el.dataset.key));
+    });
+
+    $('newBtn').addEventListener('click', () => {
+      $('newProjectError').textContent = '';
+      openDialog($('newProjectDialog'));
+    });
+    $('openBtn').addEventListener('click', openProject);
+    $('emptyPickBtn').addEventListener('click', openProject);
+
+    $('welcomeOpen').addEventListener('click', () => {
+      closeDialog($('welcomeDialog'));
+      openProject();
+    });
+    $('welcomeNew').addEventListener('click', () => {
+      closeDialog($('welcomeDialog'));
+      $('newBtn').click();
+    });
+
+    $('newProjectCancel').addEventListener('click', () => closeDialog($('newProjectDialog')));
+    $('newProjectForm').addEventListener('submit', handleCreateProject);
+
+    $('conflictOverwrite').addEventListener('click', () => resolveConflict('overwrite'));
+    $('conflictKeep').addEventListener('click', () => resolveConflict('keep'));
+    $('conflictCancel').addEventListener('click', () => {
+      closeDialog($('conflictDialog'));
+      pendingConflict = null;
+    });
+
+    $('exportCancel').addEventListener('click', () => closeDialog($('exportDialog')));
+    $('exportStart').addEventListener('click', handleExport);
+    $('exportBrowse').addEventListener('click', pickExportFolder);
+
+    $('packCancel').addEventListener('click', () => closeDialog($('packDialog')));
+    $('packSave').addEventListener('click', savePackIni);
+
+    $('settingsCancel').addEventListener('click', () => closeDialog($('settingsDialog')));
+    $('settingsSave').addEventListener('click', saveSettings);
+    $('settingsTmpBrowse').addEventListener('click', pickSettingsTmp);
+
+    $('pickBtn').addEventListener('click', pickReplacement);
+    $('saveBtn').addEventListener('click', handleSaveReplacement);
+    $('resetBtn').addEventListener('click', handleResetImage);
+    $('fileInput').addEventListener('change', handlePickReplacement);
+
+    const originalImg = $('originalImg');
+    originalImg.addEventListener('load', () => {
+      $('originalBox').classList.remove('img-missing');
+      $('originalMeta').textContent = `${originalImg.naturalWidth} × ${originalImg.naturalHeight} px`;
+    });
+    originalImg.addEventListener('error', () => {
+      $('originalBox').classList.add('img-missing');
+      $('originalMeta').textContent = '';
+    });
+
+    // 替换图片区域的 Ctrl+S 快捷键保存
+    document.addEventListener('keydown', event => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') return;
+      if (document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+
+      if (!state.workspace) {
+        toast('请先选择项目文件夹', true);
+        return;
+      }
+      const repl = currentReplacement();
+      if (!repl) {
+        toast('当前项目没有待保存的替换');
+        return;
+      }
+      if (repl.saved) {
+        toast('当前替换已保存');
+        return;
+      }
+      handleSaveReplacement();
+    });
+  }
+
+  (async function init() {
+    bindEvents();
+    api = await getPywebviewApi();   // 在普通浏览器中为 null
+    await initTheme();
+
+    if (api) {
+      let last = null;
+      try {
+        last = await api.restore_last_project();
+      } catch (err) {
+        last = null;
+      }
+      if (last && last.ok) {
+        setWorkspace(last);   // 自动打开上次的项目
+      } else {
+        setListStatus('请先选择项目文件夹');
+        openDialog($('welcomeDialog'));
+      }
+    } else {
+      // 浏览器预览模式：直接使用仓库内的 package/ 目录
+      setWorkspace({ path: '', project: { projectName: '浏览器预览（package/）' } });
+    }
+    updateEmptyState();
+  })();
+</script>
+</body>
+</html>
