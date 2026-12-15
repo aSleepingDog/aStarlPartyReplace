@@ -119,6 +119,12 @@
         }
         .submenu { margin-left: 18px; border-left: 1px solid #eceef2; padding-left: 6px; }
         .submenu .menu-item { font-size: 13px; padding: 8px 10px; }
+        .menu-toggle { display: none; }
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
 
         /* 内容区 */
         .content {
@@ -150,6 +156,7 @@
         }
         .pane-head h2 { margin: 0; font-size: 15px; }
         .pane-head .count { font-size: 12px; color: #9aa0ac; }
+        .pane-caret { display: none; }
         .table-wrap { flex: 1; overflow: auto; }
         .name-table {
             width: 100%;
@@ -343,6 +350,8 @@
         }
         .radio-row { display: flex; gap: 16px; align-items: center; }
         .radio-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .radio-row.radio-col { flex-direction: column; align-items: flex-start; gap: 8px; }
+        .field[hidden] { display: none; }
         .field input[type="radio"] {
             width: auto;
             padding: 0;
@@ -354,6 +363,19 @@
         .input-row input { flex: 1; }
         .format-icon { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; }
         .field .hint { font-size: 12px; color: #8b919b; line-height: 1.6; }
+        .target-list {
+            max-height: 120px;
+            overflow: auto;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #4b5563;
+            background: #fafbfc;
+            border: 1px solid #dfe3ea;
+            border-radius: 6px;
+            padding: 8px 10px;
+            word-break: break-all;
+            white-space: pre-wrap;
+        }
         .dlg-error {
             min-height: 18px;
             margin: 0 0 8px;
@@ -368,6 +390,69 @@
         }
         .welcome-actions { display: flex; flex-direction: column; gap: 8px; }
         .welcome-actions .btn { justify-content: center; padding: 10px; }
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 46vh;
+            overflow-y: auto;
+            font-size: 13px;
+            color: #4b5563;
+        }
+        .project-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dfe3ea;
+            border-radius: 8px;
+            background: #fafbfc;
+            color: inherit;
+            font-family: inherit;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+        }
+        .project-item:hover { border-color: #4f6ef7; }
+        .project-item-path { font-size: 11px; color: #8b919b; word-break: break-all; }
+        .project-row { display: flex; gap: 6px; align-items: stretch; }
+        .project-row .project-item { flex: 1; min-width: 0; }
+        .project-del {
+            flex: none;
+            width: 42px;
+            border: 1px solid #dfe3ea;
+            border-radius: 8px;
+            background: #fafbfc;
+            color: #d14343;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .project-del:hover { border-color: #d14343; }
+        .btn-danger { border-color: #d14343; background: #d14343; color: #fff; }
+        .btn-danger:hover { border-color: #b83a3a; background: #b83a3a; }
+        .shizuku-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+        .shizuku-row .hint { flex: 1; min-width: 0; }
+        .shizuku-diag {
+            margin: 6px 0 0;
+            padding: 8px;
+            font-size: 11px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-all;
+            background: #f6f7f9;
+            border: 1px solid #dfe3ea;
+            border-radius: 8px;
+            max-height: 180px;
+            overflow: auto;
+        }
+        body.dark .shizuku-diag { background: #20242b; border-color: #3b414b; color: #cfd3da; }
+        body.dark .project-list { color: #b9bec7; }
+        body.dark .project-item { background: #262a31; border-color: #3b414b; }
+        body.dark .project-item:hover { border-color: #6b83ff; }
+        body.dark .project-item-path { color: #8b919b; }
+        body.dark .project-del { background: #262a31; border-color: #3b414b; }
 
         /* 轻提示 */
         .toast {
@@ -433,6 +518,7 @@
         body.dark .field { color: #b9bec7; }
         body.dark .field input { background: #262a31; border-color: #3b414b; color: #e6e8eb; }
         body.dark .field input:focus { border-color: #6b83ff; box-shadow: 0 0 0 3px rgba(107,131,255,.2); }
+        body.dark .target-list { background: #262a31; border-color: #3b414b; color: #b9bec7; }
         body.dark .ws-label { color: #8b919b; }
         body.dark .ws-label.has-workspace { color: #d7dae0; }
         body.dark .list-status { color: #8b919b; }
@@ -440,41 +526,198 @@
         body.dark .img-box.img-missing::after { color: #f2777a; }
         body.dark .toast { background: #3a414b; }
         body.dark .toast.error { background: #b0413e; }
+
+        /* 竖屏适配（高大于宽，手机） */
+        @media (max-aspect-ratio: 1/1) {
+            body {
+                flex-direction: row;
+                overflow: hidden;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                width: 58px;
+                padding: 8px 6px;
+                gap: 6px;
+                overflow-y: auto;
+                border-bottom: none;
+                border-right: 1px solid #e0e0e0;
+            }
+            body.dark .toolbar { border-right-color: #2c3138; }
+            .toolbar .logo {
+                margin: 0 0 4px;
+                font-size: 18px;
+                text-align: center;
+            }
+            .toolbar .logo-text { display: none; }
+            .toolbar .btn {
+                justify-content: center;
+                padding: 9px 0;
+                font-size: 16px;
+            }
+            .toolbar .btn-label { display: none; }
+            .ws-label { display: none; }
+            .btn {
+                padding: 6px 10px;
+                font-size: 13px;
+            }
+            .layout {
+                flex-direction: column;
+                min-width: 0;
+            }
+            .sidebar {
+                position: relative;
+                width: 100%;
+                flex-direction: row;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 10px;
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+                overflow: visible;
+            }
+            body.dark .sidebar { border-bottom-color: #2c3138; }
+            .menu-toggle {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+                padding: 6px 4px;
+                border: none;
+                background: none;
+                color: #333;
+                font-size: 14px;
+                font-family: inherit;
+                cursor: pointer;
+            }
+            body.dark .menu-toggle { color: #d7dae0; }
+            .menu-toggle .caret {
+                margin-left: auto;
+                font-size: 18px;
+                line-height: 1;
+                color: #6b7280;
+                transition: transform .15s;
+            }
+            .sidebar.open .menu-toggle .caret { transform: rotate(180deg); }
+            .menu-list {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                z-index: 60;
+                background: #fff;
+                border-bottom: 1px solid #e0e0e0;
+                box-shadow: 0 10px 24px rgba(0,0,0,.15);
+                padding: 8px 10px;
+                max-height: 60vh;
+                overflow-y: auto;
+            }
+            body.dark .menu-list { background: #1e2126; border-bottom-color: #2c3138; }
+            .sidebar.open .menu-list { display: flex; }
+            .menu-item {
+                flex-shrink: 0;
+                padding: 8px 12px;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+            .submenu {
+                display: flex;
+                margin-left: 0;
+                padding-left: 0;
+                border-left: none;
+            }
+            .submenu .menu-item { padding: 8px 12px; font-size: 13px; }
+            .content {
+                flex-direction: column;
+                min-height: 0;
+                padding: 10px;
+                gap: 10px;
+            }
+            .list-pane {
+                width: 100%;
+                max-height: 32vh;
+            }
+            .list-pane .pane-head {
+                cursor: pointer;
+                justify-content: flex-start;
+            }
+            .list-pane .pane-head .count { margin-left: 8px; }
+            .pane-caret {
+                display: inline;
+                margin-left: auto;
+                font-size: 18px;
+                line-height: 1;
+                color: #6b7280;
+                transition: transform .15s;
+            }
+            .list-pane.collapsed .pane-caret { transform: rotate(-90deg); }
+            .list-pane.collapsed .table-wrap { display: none; }
+            .detail-pane { flex: 1; min-height: 0; }
+            .detail-card { padding: 14px; }
+            .detail-head h3 { font-size: 16px; }
+            .preview-row { flex-direction: column; gap: 12px; }
+            .preview { min-width: 0; width: 100%; }
+            .img-box { height: 160px; }
+            .action-row { flex-wrap: wrap; }
+            dialog.dlg {
+                width: calc(100vw - 24px);
+                max-width: none;
+                max-height: calc(100% - 24px);
+                overflow-y: auto;
+                padding: 18px;
+            }
+            /* 键盘遮挡输入框时的手动上移兜底（窗口未被系统顶起的情况） */
+            body.kb-open dialog.dlg {
+                transform: translateY(-30vh);
+                max-height: 58vh;
+                overflow-y: auto;
+            }
+            .toast { top: 10px; max-width: 90vw; }
+        }
     </style>
 </head>
 <body>
 <!-- 工具栏 -->
 <div class="toolbar">
-  <span class="logo">🎴 素材替换器</span>
-  <button class="btn" id="newBtn">➕ 新建</button>
-  <button class="btn" id="openBtn">📂 打开项目</button>
-  <button class="btn" onclick="onSave()">💾 全部保存</button>
-  <button class="btn" onclick="onSaveAs()">📋 另存为</button>
-  <button class="btn" onclick="onExport()">📤 导出</button>
-  <button class="btn" onclick="onEditPack()">⚙️ pack.ini</button>
-  <button class="btn" onclick="onSettings()">🛠️ 设置</button>
+  <span class="logo"><span class="logo-icon">🎴</span><span class="logo-text">素材替换器</span></span>
+  <button class="btn" id="newBtn" title="新建">➕ <span class="btn-label">新建</span></button>
+  <button class="btn" id="openBtn" title="打开项目">📂 <span class="btn-label">打开项目</span></button>
+  <button class="btn" onclick="onSave()" title="全部保存">💾 <span class="btn-label">全部保存</span></button>
+  <button class="btn" onclick="onSaveAs()" title="另存为">📋 <span class="btn-label">另存为</span></button>
+  <button class="btn" onclick="onExport()" title="导出">📤 <span class="btn-label">导出</span></button>
+  <button class="btn" onclick="onImport()" title="导入">📥 <span class="btn-label">导入</span></button>
+  <button class="btn" onclick="onEditPack()" title="编辑 pack.ini">⚙️ <span class="btn-label">pack.ini</span></button>
+  <button class="btn" onclick="onSettings()" title="设置">🛠️ <span class="btn-label">设置</span></button>
   <span class="ws-label" id="wsLabel">未选择项目</span>
 </div>
 
 <div class="layout">
   <!-- 侧边栏 -->
-  <aside class="sidebar">
-    <div class="menu-title">资源分类</div>
-    <div class="menu-item" data-key="event">
-      <span class="icon">📜</span><span>事件</span>
-    </div>
-    <div class="menu-item" data-key="hand">
-      <span class="icon">🃏</span><span>手牌</span>
-    </div>
-    <div class="menu-item" data-key="town">
-      <span class="icon">🏘️</span><span>小镇</span>
-    </div>
-    <div class="menu-item" data-key="land">
-      <span class="icon">🗺️</span><span>地块</span>
-    </div>
-    <div class="submenu">
-      <div class="menu-item" data-key="handbook">
-        <span class="icon">🔰</span><span>图标</span>
+  <aside class="sidebar" id="sidebar">
+    <button class="menu-toggle" id="menuToggle" type="button">
+      <span class="icon" id="menuToggleIcon">📜</span>
+      <span class="menu-toggle-label" id="menuToggleLabel">事件</span>
+      <span class="caret">▾</span>
+    </button>
+    <div class="menu-list">
+      <div class="menu-title">资源分类</div>
+      <div class="menu-item" data-key="event">
+        <span class="icon">📜</span><span>事件</span>
+      </div>
+      <div class="menu-item" data-key="hand">
+        <span class="icon">🃏</span><span>手牌</span>
+      </div>
+      <div class="menu-item" data-key="town">
+        <span class="icon">🏘️</span><span>小镇</span>
+      </div>
+      <div class="menu-item" data-key="land">
+        <span class="icon">🗺️</span><span>地块</span>
+      </div>
+      <div class="submenu">
+        <div class="menu-item" data-key="handbook">
+          <span class="icon">🔰</span><span>图标</span>
+        </div>
       </div>
     </div>
   </aside>
@@ -482,10 +725,11 @@
   <!-- 内容区 -->
   <main class="content">
     <!-- 左半：名称纵向表格 -->
-    <section class="list-pane">
-      <div class="pane-head">
+    <section class="list-pane" id="listPane">
+      <div class="pane-head" id="listHead">
         <h2 id="listTitle">事件</h2>
         <span class="count" id="listCount"></span>
+        <span class="pane-caret">▾</span>
       </div>
       <div class="table-wrap">
         <table class="name-table">
@@ -549,10 +793,33 @@
   </div>
 </dialog>
 
+<!-- 打开项目 / 项目管理弹窗：Android 固定目录扫描结果 -->
+<dialog id="openProjectDialog" class="dlg">
+  <h3 id="openProjectTitle">打开项目</h3>
+  <p class="dlg-text" id="openProjectRoot"></p>
+  <div class="project-list" id="projectList">扫描中…</div>
+  <p class="dlg-error" id="openProjectError"></p>
+  <div class="dlg-actions">
+    <button class="btn" id="openProjectRefresh">刷新</button>
+    <button class="btn" id="openProjectCancel">取消</button>
+  </div>
+</dialog>
+
+<!-- 删除项目确认弹窗 -->
+<dialog id="deleteProjectDialog" class="dlg">
+  <h3>删除项目</h3>
+  <p class="dlg-text" id="deleteProjectText"></p>
+  <div class="dlg-actions">
+    <button class="btn" id="deleteProjectCancel">取消</button>
+    <button class="btn btn-danger" id="deleteProjectOk">删除</button>
+  </div>
+</dialog>
+
 <!-- 新建项目弹窗 -->
 <dialog id="newProjectDialog" class="dlg">
   <form id="newProjectForm">
     <h3>新建项目</h3>
+    <p class="dlg-text" id="newProjectDirHint" hidden></p>
     <label class="field">
       <span>项目名</span>
       <input id="fProjectName" placeholder="用于项目文件夹名称" required>
@@ -599,15 +866,78 @@
     <span class="hint">扩展名 .zip 自动添加，无需填写。</span>
   </div>
   <div class="field">
+    <label>导出位置</label>
+    <div class="radio-row radio-col">
+      <label><input type="radio" name="exportMode" value="folder" checked> <span id="exportFolderLabel">选择文件夹</span></label>
+      <!--<label id="exportTargetOption" hidden><input type="radio" name="exportMode" value="target"> 导出到目标（Android/media）</label>-->
+    </div>
+  </div>
+  <div class="field" id="exportOutputField">
     <label for="exportOutput">输出文件夹</label>
     <div class="input-row">
       <input id="exportOutput" type="text" placeholder="请输入输出文件夹路径">
       <button class="btn" id="exportBrowse">选择…</button>
     </div>
+    <span class="hint" id="exportOutputHint" hidden>导出文件固定保存到「下载」目录</span>
+  </div>
+  <div class="field" id="exportTargetField" hidden>
+    <label>目标目录</label>
+    <div class="target-list" id="exportTargetList">尚未扫描</div>
+    <span class="hint">扫描 Android/media（及 Android/data）下存在 ModLoader/appearance-replacement/resource-pack 的目录，导出时覆盖同名 zip。</span>
+    <div class="shizuku-row" id="shizukuRow" hidden>
+      <span class="hint" id="shizukuState">Shizuku：检测中…</span>
+      <button class="btn" id="shizukuGrant" type="button">申请 Shizuku 授权</button>
+      <button class="btn" id="shizukuDiagBtn" type="button">诊断</button>
+    </div>
+    <pre class="shizuku-diag" id="shizukuDiag" hidden></pre>
+    <button class="btn" id="exportTargetScan" type="button">重新扫描</button>
+    <button class="btn" id="exportGrant" type="button" hidden>授予所有文件访问权限</button>
   </div>
   <div class="dlg-actions">
     <button class="btn" id="exportCancel">取消</button>
     <button class="btn btn-primary" id="exportStart">导出</button>
+  </div>
+</dialog>
+
+<!-- 导入弹窗 -->
+<dialog id="importDialog" class="dlg">
+  <h3>导入</h3>
+  <div class="field">
+    <label>格式</label>
+    <div class="radio-row">
+      <label><input type="radio" name="importFormat" value="ape" checked> <img class="format-icon" src="APE_logo.webp" alt="APE"> APE</label>
+    </div>
+  </div>
+  <div class="field">
+    <label>导入方式</label>
+    <div class="radio-row radio-col">
+      <label><input type="radio" name="importMode" value="overwrite" checked> 覆盖当前项目</label>
+      <label><input type="radio" name="importMode" value="new"> 新建项目</label>
+      <label><input type="radio" name="importMode" value="view"> 查看（临时项目，不可替换）</label>
+    </div>
+  </div>
+  <div class="field" id="importNameField" hidden>
+    <label for="importProjectName">项目名</label>
+    <input id="importProjectName" type="text" placeholder="新项目文件夹名称">
+  </div>
+  <div class="field" id="importDirField" hidden>
+    <label for="importProjectDir">保存目录</label>
+    <div class="input-row">
+      <input id="importProjectDir" type="text" placeholder="新项目保存到哪个文件夹">
+      <button class="btn" id="importDirBrowse">选择…</button>
+    </div>
+  </div>
+  <div class="field">
+    <label for="importFile">导入文件</label>
+    <div class="input-row">
+      <input id="importFile" type="text" placeholder="请选择要导入的 .zip 文件" readonly>
+      <button class="btn" id="importBrowse">选择…</button>
+    </div>
+    <span class="hint">把压缩包中已替换的图片导入当前项目（新建项目时写入新项目），原图会自动备份为 .dkt。查看方式会在临时目录生成只读项目，退出或打开其他项目时自动删除。</span>
+  </div>
+  <div class="dlg-actions">
+    <button class="btn" id="importCancel">取消</button>
+    <button class="btn btn-primary" id="importStart">导入</button>
   </div>
 </dialog>
 
@@ -646,7 +976,7 @@
   </div>
 </dialog>
 
-<input type="file" id="fileInput" accept="image/*" hidden>
+<input type="file" id="fileInput" accept="image/png" hidden>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -659,7 +989,9 @@
   };
 
   const state = {
-    workspace: null,    // { path, project }
+    workspace: null,    // { path, project, preview }
+    preview: false,     // 查看模式：临时项目，只读
+    android: false,     // 是否运行在 Android
     activeKey: null,
     cache: {},          // key -> items
     backups: {},        // key -> Set(已有 .dkt 备份的文件名)
@@ -673,6 +1005,7 @@
   let detailToken = 0;
   let toastTimer = null;
   let pendingConflict = null;   // async (mode) => void，冲突弹窗的处理回调
+  let pendingDeletePath = null; // 待删除的项目路径
 
   /* ---------- 提示 ---------- */
 
@@ -687,10 +1020,42 @@
 
   function openDialog(el) {
     if (!el.open) el.showModal();
+    dialogBaseHeight = window.innerHeight;
+    adjustDialogForKeyboard();
   }
 
   function closeDialog(el) {
     if (el.open) el.close();
+    resetDialogPosition(el);
+    document.body.classList.remove('kb-open');
+  }
+
+  /* ---------- 软键盘适配（Android） ---------- */
+
+  let dialogBaseHeight = 0;   // 弹窗打开时的窗口高度，用于判断键盘是否顶起了窗口
+
+  function resetDialogPosition(el) {
+    el.style.transform = '';
+    el.style.maxHeight = '';
+    el.style.overflowY = '';
+  }
+
+  // 键盘弹出时可视区域变矮，把打开中的弹窗上移并限制高度，避免被输入法遮挡
+  function adjustDialogForKeyboard() {
+    const dialogs = document.querySelectorAll('dialog.dlg[open]');
+    if (!dialogs.length) return;
+    const vv = window.visualViewport;
+    if (!vv || Math.abs(vv.height - window.innerHeight) < 1) {
+      dialogs.forEach(resetDialogPosition);
+      return;
+    }
+    const usable = Math.max(180, vv.height - 24);
+    const shift = vv.offsetTop + vv.height / 2 - window.innerHeight / 2;
+    dialogs.forEach(el => {
+      el.style.maxHeight = `${usable}px`;
+      el.style.overflowY = 'auto';
+      el.style.transform = shift ? `translateY(${shift}px)` : '';
+    });
   }
 
   /* ---------- 颜色主题 ---------- */
@@ -713,6 +1078,22 @@
       try {
         const res = await api.get_settings();
         applyTheme((res && res.theme) || 'light');
+        state.android = !!(res && res.android);
+        $('exportTargetOption').hidden = !state.android;
+        if (state.android) {
+          // Android：打开项目改为项目管理；导出固定到下载目录，不能选文件夹
+          const openLabel = $('openBtn').querySelector('.btn-label');
+          if (openLabel) openLabel.textContent = '项目管理';
+          $('openProjectTitle').textContent = '项目管理';
+          $('welcomeOpen').textContent = '📂 项目管理';
+          $('emptyPickBtn').textContent = '📂 项目管理';
+          $('exportOutput').readOnly = true;
+          const browse = $('exportBrowse');
+          if (browse) browse.hidden = true;
+          $('exportFolderLabel').textContent = '下载目录（固定）';
+          $('exportOutputHint').hidden = false;
+          $('shizukuRow').hidden = false;
+        }
       } catch (err) {
         applyTheme('light');
       }
@@ -807,6 +1188,7 @@
 
   function setWorkspace(info) {
     state.workspace = info;
+    state.preview = !!info.preview;
     state.cache = {};
     state.backups = {};
     state.replacements = {};
@@ -818,14 +1200,53 @@
 
     const projectName = info.project && info.project.projectName ? info.project.projectName : '未命名项目';
     const label = $('wsLabel');
-    label.textContent = `📁 ${projectName}`;
+    label.textContent = `📁 ${projectName}${state.preview ? '（查看）' : ''}`;
     label.title = info.path || '';
     label.classList.add('has-workspace');
 
+    applyPreviewMode();
     $('listCount').textContent = '';
     updateEmptyState();
     showDetail(null);
     selectCategory('event');
+  }
+
+  // 回到「未选择项目」状态（当前项目被删除时使用）
+  function clearWorkspace() {
+    state.workspace = null;
+    state.preview = false;
+    state.cache = {};
+    state.backups = {};
+    state.replacements = {};
+    state.activeKey = null;
+    state.selectedIndex = -1;
+
+    const label = $('wsLabel');
+    label.textContent = '未选择项目';
+    label.title = '';
+    label.classList.remove('has-workspace');
+
+    applyPreviewMode();
+    $('listCount').textContent = '';
+    setListStatus('');
+    showDetail(null);
+    updateEmptyState();
+  }
+
+  // 查看模式：临时项目只读，禁用替换类操作
+  function applyPreviewMode() {
+    const preview = !!state.preview;
+    $('pickBtn').disabled = preview;
+    if (preview) {
+      $('saveBtn').disabled = true;
+      $('resetBtn').disabled = true;
+    }
+  }
+
+  function previewGuard() {
+    if (!state.preview) return false;
+    toast('查看模式下不能修改替换', true);
+    return true;
   }
 
   function updateEmptyState() {
@@ -841,6 +1262,13 @@
       toast('请通过 main.py 启动应用后再选择项目文件夹', true);
       return;
     }
+    // Android 无法调起文件夹选择器：扫描固定项目目录，列表中选择
+    if (state.android) {
+      $('openProjectError').textContent = '';
+      openDialog($('openProjectDialog'));
+      await refreshProjectList();
+      return;
+    }
     let folder = null;
     try {
       folder = await api.pick_folder();
@@ -850,6 +1278,123 @@
     }
     if (!folder) return;
 
+    await openProjectPath(folder);
+  }
+
+  // 扫描固定项目目录并渲染可打开的项目列表
+  async function refreshProjectList() {
+    const list = $('projectList');
+    const errEl = $('openProjectError');
+    errEl.textContent = '';
+    list.textContent = '扫描中…';
+
+    let res;
+    try {
+      res = await api.list_projects();
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      list.textContent = '';
+      errEl.textContent = (res && res.error) || '扫描项目失败';
+      return;
+    }
+
+    $('openProjectRoot').textContent = `固定目录：${res.root}`;
+    list.textContent = '';
+    const projects = res.projects || [];
+    if (!projects.length) {
+      list.textContent = '该目录下暂无项目，请先新建项目。';
+      return;
+    }
+    projects.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'project-row';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'project-item';
+
+      const title = document.createElement('span');
+      title.className = 'project-item-name';
+      title.textContent = (item.project && item.project.projectName) || item.name;
+      btn.appendChild(title);
+
+      const pathEl = document.createElement('span');
+      pathEl.className = 'project-item-path';
+      pathEl.textContent = item.path;
+      btn.appendChild(pathEl);
+
+      btn.addEventListener('click', () => openScannedProject(item.path));
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'project-del';
+      del.textContent = '🗑';
+      del.title = '删除项目';
+      del.addEventListener('click', event => {
+        event.stopPropagation();
+        askDeleteProject(item.path, (item.project && item.project.projectName) || item.name);
+      });
+
+      row.appendChild(btn);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  // Android 项目管理：删除项目（删除当前项目后回到未选择状态）
+  function askDeleteProject(path, name) {
+    pendingDeletePath = path;
+    $('deleteProjectText').textContent =
+      `确定删除项目「${name}」吗？项目文件夹及其中的图片、备份会一并删除，无法恢复。`;
+    openDialog($('deleteProjectDialog'));
+  }
+
+  async function confirmDeleteProject() {
+    closeDialog($('deleteProjectDialog'));
+    const path = pendingDeletePath;
+    pendingDeletePath = null;
+    if (!path) return;
+
+    let res;
+    try {
+      res = await api.delete_project(path);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      $('openProjectError').textContent = (res && res.error) || '删除失败';
+      return;
+    }
+    if (res.was_current) {
+      closeDialog($('openProjectDialog'));
+      clearWorkspace();
+      toast('当前项目已删除，已回到未选择状态');
+      return;
+    }
+    toast('已删除项目');
+    await refreshProjectList();
+  }
+
+  async function openScannedProject(path) {
+    $('openProjectError').textContent = '';
+    let res;
+    try {
+      res = await api.open_project(path);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      $('openProjectError').textContent = (res && res.error) || '打开项目失败';
+      return;
+    }
+    closeDialog($('openProjectDialog'));
+    setWorkspace(res);
+    toast(`已打开项目：${(res.project && res.project.projectName) || res.path}`);
+  }
+
+  async function openProjectPath(folder) {
     let res;
     try {
       res = await api.open_project(folder);
@@ -888,18 +1433,21 @@
     }
 
     closeDialog($('newProjectDialog'));
-    setListStatus('请选择项目的保存位置…');
 
-    let parent = null;
-    try {
-      parent = await api.pick_folder();
-    } catch (err) {
-      parent = null;
-    }
-    if (!parent) {
-      openDialog($('newProjectDialog'));
-      errEl.textContent = '已取消选择保存位置';
-      return;
+    // Android 统一保存到固定项目目录，跳过文件夹选择
+    let parent = '';
+    if (!state.android) {
+      setListStatus('请选择项目的保存位置…');
+      try {
+        parent = await api.pick_folder();
+      } catch (err) {
+        parent = null;
+      }
+      if (!parent) {
+        openDialog($('newProjectDialog'));
+        errEl.textContent = '已取消选择保存位置';
+        return;
+      }
     }
 
     setListStatus('正在解压 package.zip 并创建项目…');
@@ -1029,7 +1577,7 @@
       sizeTag.textContent = '';
       $('replacementMeta').textContent = '';
       $('saveBtn').disabled = true;
-      $('resetBtn').disabled = !api;
+      $('resetBtn').disabled = !api || state.preview;
       return;
     }
     img.hidden = false;
@@ -1039,14 +1587,19 @@
     sizeTag.hidden = false;
     sizeTag.textContent = `宽 ${repl.width} × 高 ${repl.height}`;
     $('replacementMeta').textContent = repl.fileName;
-    $('saveBtn').disabled = !api || !!repl.saved;
-    $('resetBtn').disabled = !api;
+    $('saveBtn').disabled = !api || !!repl.saved || state.preview;
+    $('resetBtn').disabled = !api || state.preview;
   }
 
   function currentReplacement() {
     const item = (state.cache[state.activeKey] || [])[state.selectedIndex];
     if (!item) return null;
     return state.replacements[`${state.activeKey}/${item.file}`] || null;
+  }
+
+  function closeMenuList() {
+    const sidebar = $('sidebar');
+    if (sidebar) sidebar.classList.remove('open');
   }
 
   async function selectCategory(key) {
@@ -1061,6 +1614,13 @@
     document.querySelectorAll('.menu-item').forEach(el => {
       el.classList.toggle('active', el.dataset.key === key);
     });
+
+    const activeItem = document.querySelector('.menu-item.active');
+    if (activeItem) {
+      $('menuToggleIcon').textContent = activeItem.querySelector('.icon').textContent;
+      $('menuToggleLabel').textContent = CATEGORIES[key].label;
+    }
+    closeMenuList();
 
     const cat = CATEGORIES[key];
     $('listTitle').textContent = cat.label;
@@ -1097,22 +1657,35 @@
   /* ---------- 替换图片 ---------- */
 
   async function pickReplacement() {
-    if (api) {
-      let res;
-      try {
-        res = await api.pick_image();
-      } catch (err) {
-        toast(`选择图片失败：${err}`, true);
-        return;
-      }
+    if (previewGuard()) return;
+    if (!api) {
+      $('fileInput').click();   // 浏览器预览模式
+      return;
+    }
+    let res;
+    try {
+      res = await api.pick_image();
+      toast("log ${res}",false);
+    } catch (err) {
+      toast(`选择图片失败：${err}`, true);
+      return;
+    }
+    // Android：已打开系统选择器，轮询取回结果
+    if (res && res.pending) {
+      toast('请选择 PNG 图片…');
+      res = await waitPickResult(res.seq);
       if (!res || !res.ok) {
-        if (res && res.error) toast(res.error, true);
+        if (res && !res.cancelled && res.error) toast(res.error, true);
         return;
       }
       applyPickedReplacement(res.path, res.name, res.url);
       return;
     }
-    $('fileInput').click();   // 浏览器预览模式
+    if (!res || !res.ok) {
+      if (res && !res.cancelled && res.error) toast(res.error, true);
+      return;
+    }
+    applyPickedReplacement(res.path, res.name, res.url);
   }
 
   function applyPickedReplacement(sourcePath, fileName, dataUrl) {
@@ -1146,16 +1719,67 @@
     probe.src = dataUrl;
   }
 
-  function handlePickReplacement(event) {
-    const file = event.target.files[0];
+  // Android 选择器结果由 Python 暂存，前端轮询取回（避免 evaluate_js 传大段数据失败）
+  async function waitPickResult(seq) {
+    toast('正在等待选择结果…');
+    for (let i = 0; i < 900; i++) {
+      await new Promise(resolve => setTimeout(resolve, 200));
+      let res;
+      try {
+        res = await api.poll_pick(seq);
+      } catch (err) {
+        continue;
+      }
+      if (res && !res.pending) return res;
+    }
+    return { ok: false, error: '等待选择结果超时，请重新选择' };
+  }
+
+  async function handlePickReplacement(event) {
+    const file = event.target.files && event.target.files[0];
     event.target.value = '';
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => applyPickedReplacement(null, file.name, reader.result);
-    reader.readAsDataURL(file);
+
+    let dataUrl;
+    try {
+      dataUrl = await readFileAsDataUrl(file);
+    } catch (err) {
+      toast('读取图片失败', true);
+      return;
+    }
+
+    if (!api) {
+      applyPickedReplacement(null, file.name, dataUrl);
+      return;
+    }
+
+    // 桌面/移动端运行时：把相册图片写入临时文件，后续保存走同一套逻辑
+    const item = (state.cache[state.activeKey] || [])[state.selectedIndex];
+    if (!item) return;
+    let res;
+    try {
+      res = await api.stage_replacement(item.file, dataUrl);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      toast((res && res.error) || '读取图片失败', true);
+      return;
+    }
+    applyPickedReplacement(res.path, file.name, dataUrl);
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error || new Error('读取失败'));
+      reader.readAsDataURL(file);
+    });
   }
 
   async function handleSaveReplacement() {
+    if (previewGuard()) return;
     const item = (state.cache[state.activeKey] || [])[state.selectedIndex];
     const repl = currentReplacement();
     if (!item || !repl) return;
@@ -1188,6 +1812,7 @@
   }
 
   async function saveAllReplacements() {
+    if (previewGuard()) return;
     if (!api) {
       toast('浏览器预览模式不支持保存，请通过 main.py 启动', true);
       return;
@@ -1244,6 +1869,22 @@
     }
     if (!state.workspace) {
       toast('请先选择项目文件夹', true);
+      return;
+    }
+
+    // Android 无文件夹选择器：直接在项目所在目录复制一份，命名为 名称(1)、名称(2)…
+    if (state.android) {
+      let copyRes;
+      try {
+        copyRes = await api.save_as_copy();
+      } catch (err) {
+        copyRes = { ok: false, error: String(err) };
+      }
+      if (!copyRes || !copyRes.ok) {
+        toast((copyRes && copyRes.error) || '另存为失败', true);
+        return;
+      }
+      finishSaveAs(copyRes);
       return;
     }
 
@@ -1306,16 +1947,137 @@
       toast('请先选择项目文件夹', true);
       return;
     }
-    // 默认输出到程序所在文件夹
-    if (api && !$('exportOutput').value.trim()) {
+    // 默认输出到用户家目录；Android 固定为「下载」目录
+    if (api && (state.android || !$('exportOutput').value.trim())) {
       try {
-        const res = await api.get_app_dir();
+        const res = await api.home_dir();
         if (res && res.ok && res.path) $('exportOutput').value = res.path;
       } catch (err) {
         // 获取默认目录失败时保持为空
       }
     }
     openDialog($('exportDialog'));
+    if (state.android) refreshShizukuState();
+    if (exportMode() === 'target') scanExportTargets();
+  }
+
+  function exportMode() {
+    const checked = document.querySelector('input[name="exportMode"]:checked');
+    return checked ? checked.value : 'folder';
+  }
+
+  // 切换「选择文件夹 / 导出到目标」
+  function setExportMode(mode) {
+    const target = mode === 'target';
+    $('exportOutputField').hidden = target;
+    $('exportTargetField').hidden = !target;
+    if (target) {
+      scanExportTargets();
+      refreshShizukuState();
+    }
+  }
+
+  /* ---------- Shizuku（写入 Android/media 需要 shell 权限） ---------- */
+
+  async function refreshShizukuState() {
+    if (!api || !state.android) return 'unavailable';
+    let res;
+    try {
+      res = await api.shizuku_status();
+    } catch (err) {
+      res = { state: 'unavailable' };
+    }
+    const status = (res && res.state) || 'unavailable';
+    const declared = !res || res.declared !== false;
+    $('shizukuState').textContent = !declared
+      ? 'Shizuku：清单缺少 ShizukuProvider，需重新打包'
+      : status === 'granted'
+        ? 'Shizuku：已授权，可直接写入 Android/media'
+        : status === 'denied'
+          ? 'Shizuku：未授权，受限目录需要授权后才能写入'
+          : 'Shizuku：未检测到，请先安装并启动 Shizuku';
+    return status;
+  }
+
+  async function requestShizukuPermission() {
+    if (!api) return;
+    let res;
+    try {
+      res = await api.request_shizuku();
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      toast((res && res.error) || '无法请求 Shizuku 授权', true);
+      return;
+    }
+    toast('请在 Shizuku 中允许本应用，授权后会自动刷新状态');
+    for (let i = 0; i < 120; i++) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      const status = await refreshShizukuState();
+      if (status === 'granted') {
+        toast('Shizuku 已授权，可以重新导出');
+        return;
+      }
+      if (status === 'unavailable') break;
+    }
+    toast('仍未检测到 Shizuku 授权，可稍后点「重新扫描」再导出', true);
+  }
+
+  // 分步诊断：清单声明、binder、权限、shell 实测
+  async function diagnoseShizuku() {
+    if (!api) return;
+    let res;
+    try {
+      res = await api.shizuku_diagnose();
+    } catch (err) {
+      res = { error: String(err) };
+    }
+    const lines = [
+      `清单声明 provider：${res && res.declared ? '是' : '否'}`,
+      `服务状态：${(res && res.state) || 'unknown'}`,
+      `服务版本：${(res && res.version) || 0}`,
+      `shell uid：${res && res.uid >= 0 ? res.uid : '未知'}`,
+      `SELinux：${(res && res.selinux) || '未知'}`,
+      `实测 id：code=${res && res.code !== null ? res.code : '-'} ${(res && res.output) || ''}`,
+    ];
+    if (res && res.error) lines.push(`错误：${res.error}`);
+    $('shizukuDiag').textContent = lines.join('\n');
+    $('shizukuDiag').hidden = false;
+  }
+
+  // 扫描 Android 目标目录并展示结果集
+  async function scanExportTargets() {
+    const list = $('exportTargetList');
+    if (!api) {
+      list.textContent = '请通过 main.py 启动后再扫描';
+      return;
+    }
+    list.textContent = '扫描中…';
+    let res;
+    try {
+      res = await api.scan_export_targets();
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      list.textContent = (res && res.error) || '扫描失败';
+      $('exportGrant').hidden = !(res && res.need_permission);
+      return;
+    }
+    $('exportGrant').hidden = true;
+    const targets = res.targets || [];
+    if (!targets.length) {
+      list.textContent = (res && res.message)
+        || '未找到目标目录（Android/media 或 Android/data 下 */ModLoader/appearance-replacement/resource-pack）';
+      return;
+    }
+    list.innerHTML = '';
+    targets.forEach(path => {
+      const row = document.createElement('div');
+      row.textContent = path;
+      list.appendChild(row);
+    });
   }
 
   async function handleExport() {
@@ -1323,14 +2085,39 @@
       toast('浏览器预览模式不支持导出，请通过 main.py 启动', true);
       return;
     }
-    const output = $('exportOutput').value.trim();
-    if (!output) {
-      toast('请输入输出文件夹', true);
-      return;
-    }
     const fileName = $('exportName').value.trim();
     if (!fileName) {
       toast('请输入导出文件名', true);
+      return;
+    }
+
+    // 导出到扫描到的 Android 目标目录
+    if (exportMode() === 'target') {
+      let res;
+      try {
+        res = await api.export_ape_targets(fileName);
+      } catch (err) {
+        res = { ok: false, error: String(err) };
+      }
+      if (!res || !res.ok) {
+        if (res && res.need_shizuku) {
+          $('shizukuRow').hidden = false;
+          refreshShizukuState();
+          toast('该目录需要 Shizuku 授权，请先申请授权后重新导出', true);
+          return;
+        }
+        toast((res && res.error) || '导出失败', true);
+        return;
+      }
+      closeDialog($('exportDialog'));
+      const failed = (res.failed || []).length;
+      toast(`已导出到 ${res.count} 个目标${failed ? `，${failed} 个失败` : ''}`);
+      return;
+    }
+
+    const output = $('exportOutput').value.trim();
+    if (!output) {
+      toast('请输入输出文件夹', true);
       return;
     }
 
@@ -1383,6 +2170,186 @@
       return;
     }
     if (folder) $('exportOutput').value = folder;
+  }
+
+  /* ---------- 导入 ---------- */
+
+  async function onImport() {
+    if (!state.workspace) {
+      toast('请先选择项目文件夹', true);
+      return;
+    }
+    state.importZip = null;
+    $('importFile').value = '';
+    $('importProjectName').value = '';
+    $('importNameField').hidden = true;
+    // Android：保存目录固定为项目根目录，且无法调起文件夹选择器
+    $('importProjectDir').value = state.android ? await projectsRoot() : await homeDir();
+    $('importDirBrowse').hidden = !!state.android;
+    $('importDirField').hidden = true;
+    document.querySelector('input[name="importMode"][value="overwrite"]').checked = true;
+    openDialog($('importDialog'));
+  }
+
+  // 默认保存目录：用户家目录
+  async function homeDir() {
+    if (!api) return '';
+    try {
+      const res = await api.home_dir();
+      if (res && res.ok && res.path) return res.path;
+    } catch (err) {
+      // 获取失败时保持为空
+    }
+    return '';
+  }
+
+  // 固定项目目录（Android）
+  async function projectsRoot() {
+    if (!api) return '';
+    try {
+      const res = await api.get_settings();
+      if (res && res.ok && res.projects_root) return res.projects_root;
+    } catch (err) {
+      // 获取失败时保持为空
+    }
+    return '';
+  }
+
+  async function pickImportDir() {
+    if (!api) {
+      toast('浏览器预览模式不支持选择文件夹，请通过 main.py 启动', true);
+      return;
+    }
+    let folder = null;
+    try {
+      folder = await api.pick_folder();
+    } catch (err) {
+      toast(`选择文件夹失败：${err}`, true);
+      return;
+    }
+    if (folder) $('importProjectDir').value = folder;
+  }
+
+  function importMode() {
+    const checked = document.querySelector('input[name="importMode"]:checked');
+    return checked ? checked.value : 'overwrite';
+  }
+
+  function fillImportZip(pathValue, displayName) {
+    state.importZip = pathValue;
+    $('importFile').value = displayName || pathValue;
+    if (!$('importProjectName').value.trim()) {
+      $('importProjectName').value = String(displayName || '').replace(/\.zip$/i, '');
+    }
+  }
+
+  async function pickImportZip() {
+    if (!api) {
+      toast('浏览器预览模式不支持导入，请通过 main.py 启动', true);
+      return;
+    }
+    let res;
+    try {
+      res = await api.pick_zip();
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    // Android：已打开系统选择器，轮询取回结果
+    if (res && res.pending) {
+      toast('请选择 .zip 压缩包…');
+      res = await waitPickResult(res.seq);
+      if (!res || !res.ok) {
+        if (res && res.cancelled) return;
+        toast((res && res.error) || '选择文件失败', true);
+        return;
+      }
+      fillImportZip(res.path, res.name || res.path);
+      return;
+    }
+    if (!res || !res.ok) {
+      if (res && res.cancelled) return;
+      toast((res && res.error) || '选择文件失败', true);
+      return;
+    }
+    fillImportZip(res.path, res.name || res.path);
+  }
+
+  async function handleImport() {
+    if (!api) {
+      toast('浏览器预览模式不支持导入，请通过 main.py 启动', true);
+      return;
+    }
+    if (!state.importZip) {
+      toast('请选择导入文件', true);
+      return;
+    }
+
+    const mode = importMode();
+    if (mode === 'view') {
+      let res;
+      try {
+        res = await api.import_as_view(state.importZip);
+      } catch (err) {
+        res = { ok: false, error: String(err) };
+      }
+      if (!res || !res.ok) {
+        toast((res && res.error) || '查看失败', true);
+        return;
+      }
+      closeDialog($('importDialog'));
+      setWorkspace(res);
+      toast(`查看中：${res.project.projectName}（临时项目，退出后自动删除）`);
+      return;
+    }
+
+    if (mode === 'new') {
+      const name = $('importProjectName').value.trim();
+      if (!name) {
+        toast('请输入新项目名', true);
+        return;
+      }
+      const dir = $('importProjectDir').value.trim();
+      if (!dir) {
+        toast('请选择新项目的保存目录', true);
+        return;
+      }
+      let res;
+      try {
+        res = await api.import_as_project(state.importZip, dir, name);
+      } catch (err) {
+        res = { ok: false, error: String(err) };
+      }
+      if (!res || !res.ok) {
+        toast((res && res.error) || '新建项目失败', true);
+        return;
+      }
+      closeDialog($('importDialog'));
+      setWorkspace(res);
+      toast(`已用压缩包新建项目：${res.project.projectName}（导入 ${res.imported} 张）`);
+      return;
+    }
+
+    // 覆盖当前项目
+    if (state.preview) {
+      toast('查看模式下不能修改替换，请选择其他导入方式', true);
+      return;
+    }
+    let res;
+    try {
+      res = await api.import_ape(state.importZip);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!res || !res.ok) {
+      toast((res && res.error) || '导入失败', true);
+      return;
+    }
+    closeDialog($('importDialog'));
+    state.backups = {};
+    state.cache = {};
+    await selectCategory(state.activeKey);
+    const extra = res.skipped ? `，跳过 ${res.skipped} 项` : '';
+    toast(`已导入 ${res.imported} 张图片${extra}`);
   }
 
   async function onEditPack() {
@@ -1548,15 +2515,95 @@
 
   function bindEvents() {
     document.querySelectorAll('.menu-item').forEach(el => {
-      el.addEventListener('click', () => selectCategory(el.dataset.key));
+      el.addEventListener('click', () => {
+        selectCategory(el.dataset.key);
+        closeMenuList();
+      });
     });
 
-    $('newBtn').addEventListener('click', () => {
+    // 窄屏：分类菜单单击展开 / 再次单击收起
+    $('menuToggle').addEventListener('click', () => {
+      $('sidebar').classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      const sidebar = $('sidebar');
+      if (sidebar.classList.contains('open') && !sidebar.contains(e.target)) {
+        sidebar.classList.remove('open');
+      }
+    });
+
+    // 窄屏：素材名称列表单击标题栏收起 / 再次单击展开
+    $('listHead').addEventListener('click', () => {
+      if (!window.matchMedia('(max-aspect-ratio: 1/1)').matches) return;
+      $('listPane').classList.toggle('collapsed');
+    });
+
+    $('newBtn').addEventListener('click', async () => {
       $('newProjectError').textContent = '';
+      const hint = $('newProjectDirHint');
+      hint.hidden = true;
+      // Android 新建项目保存到固定目录，弹窗内提示具体位置
+      if (state.android && api) {
+        try {
+          const res = await api.get_settings();
+          const root = (res && res.projects_root) || '';
+          if (root) {
+            hint.textContent = `保存位置（固定）：${root}`;
+            hint.hidden = false;
+          }
+        } catch (err) {
+          // 获取失败时保持隐藏
+        }
+      }
       openDialog($('newProjectDialog'));
     });
     $('openBtn').addEventListener('click', openProject);
     $('emptyPickBtn').addEventListener('click', openProject);
+
+    $('openProjectCancel').addEventListener('click', () => closeDialog($('openProjectDialog')));
+    $('openProjectRefresh').addEventListener('click', refreshProjectList);
+    $('deleteProjectCancel').addEventListener('click', () => {
+      closeDialog($('deleteProjectDialog'));
+      pendingDeletePath = null;
+    });
+    $('deleteProjectOk').addEventListener('click', confirmDeleteProject);
+
+    // Android 软键盘弹出时实时调整弹窗位置
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', adjustDialogForKeyboard);
+      window.visualViewport.addEventListener('scroll', adjustDialogForKeyboard);
+    }
+    window.addEventListener('resize', adjustDialogForKeyboard);
+    // Android：仅在文本输入框获得焦点时上移弹窗，点击按钮等其他元素不移动
+    const isTextField = el => !!el && typeof el.tagName === 'string' && (
+      (el.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'file', 'range', 'color', 'submit'].includes((el.type || 'text').toLowerCase())) ||
+      el.tagName === 'TEXTAREA' ||
+      el.isContentEditable
+    );
+    document.addEventListener('focusin', event => {
+      if (!state.android) return;
+      const target = event.target;
+      if (!isTextField(target) || !target.closest || !target.closest('dialog.dlg')) {
+        document.body.classList.remove('kb-open');
+        return;
+      }
+      setTimeout(() => {
+        adjustDialogForKeyboard();
+        const resized = dialogBaseHeight && window.innerHeight < dialogBaseHeight - 60;
+        const rect = target.getBoundingClientRect();
+        const covered = rect.bottom > window.innerHeight * 0.55;
+        document.body.classList.toggle('kb-open', !resized && covered);
+        if (!resized && covered) {
+          target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      }, 350);
+    });
+    document.addEventListener('focusout', () => {
+      if (!state.android) return;
+      setTimeout(() => {
+        if (!isTextField(document.activeElement)) document.body.classList.remove('kb-open');
+      }, 200);
+    });
 
     $('welcomeOpen').addEventListener('click', () => {
       closeDialog($('welcomeDialog'));
@@ -1580,6 +2627,33 @@
     $('exportCancel').addEventListener('click', () => closeDialog($('exportDialog')));
     $('exportStart').addEventListener('click', handleExport);
     $('exportBrowse').addEventListener('click', pickExportFolder);
+    $('exportTargetScan').addEventListener('click', scanExportTargets);
+    $('shizukuGrant').addEventListener('click', requestShizukuPermission);
+    $('shizukuDiagBtn').addEventListener('click', diagnoseShizuku);
+    $('exportGrant').addEventListener('click', async () => {
+      if (!api) return;
+      try {
+        await api.open_storage_settings();
+        toast('请在系统设置中允许「管理所有文件」，返回后点「重新扫描」');
+      } catch (err) {
+        toast('打开系统设置失败', true);
+      }
+    });
+    document.querySelectorAll('input[name="exportMode"]').forEach(radio => {
+      radio.addEventListener('change', () => setExportMode(exportMode()));
+    });
+
+    $('importCancel').addEventListener('click', () => closeDialog($('importDialog')));
+    $('importStart').addEventListener('click', handleImport);
+    $('importBrowse').addEventListener('click', pickImportZip);
+    $('importDirBrowse').addEventListener('click', pickImportDir);
+    document.querySelectorAll('input[name="importMode"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const isNew = importMode() === 'new';
+        $('importNameField').hidden = !isNew;
+        $('importDirField').hidden = !isNew;
+      });
+    });
 
     $('packCancel').addEventListener('click', () => closeDialog($('packDialog')));
     $('packSave').addEventListener('click', savePackIni);
@@ -1611,6 +2685,10 @@
 
       if (!state.workspace) {
         toast('请先选择项目文件夹', true);
+        return;
+      }
+      if (state.preview) {
+        toast('查看模式下不能修改替换', true);
         return;
       }
       const repl = currentReplacement();
